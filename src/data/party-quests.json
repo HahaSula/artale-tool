@@ -1,0 +1,57 @@
+[
+  {
+    "id": "101",
+    "name": "101 泥人",
+    "recommendedLevelRange": {
+      "min": 35,
+      "max": 51
+    },
+    "baseExpPerRun": 27500,
+    "durationMinutes": 6,
+    "evidenceStatus": "derived"
+  },
+  {
+    "id": "goddess",
+    "name": "女神",
+    "recommendedLevelRange": {
+      "min": 51,
+      "max": 55
+    },
+    "baseExpPerRun": 24700,
+    "durationMinutes": 2.5,
+    "evidenceStatus": "derived"
+  },
+  {
+    "id": "normal",
+    "name": "金勾（一般）",
+    "recommendedLevelRange": {
+      "min": 55,
+      "max": 71
+    },
+    "baseExpPerRun": 50000,
+    "durationMinutes": 5,
+    "evidenceStatus": "derived"
+  },
+  {
+    "id": "loot",
+    "name": "金勾（掉寶）",
+    "recommendedLevelRange": {
+      "min": 55,
+      "max": 71
+    },
+    "baseExpPerRun": 50000,
+    "durationMinutes": 3.7,
+    "evidenceStatus": "derived"
+  },
+  {
+    "id": "romeo",
+    "name": "羅茱",
+    "recommendedLevelRange": {
+      "min": 71,
+      "max": 77
+    },
+    "baseExpPerRun": 210000,
+    "durationMinutes": 12,
+    "evidenceStatus": "estimated"
+  }
+]

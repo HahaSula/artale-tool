@@ -1,0 +1,28 @@
+[
+  {
+    "id": "thief-pre-third",
+    "name": "表賊 · 三轉前 Lv.64–66 · CD",
+    "className": "表賊",
+    "mapName": "CD",
+    "levelRange": {
+      "min": 64,
+      "max": 66
+    },
+    "standardExpPerMinute": 25805,
+    "baselineHolySymbolBonus": 0.25,
+    "evidenceStatus": "derived"
+  },
+  {
+    "id": "thief-post-third",
+    "name": "表賊 · 三轉後 Lv.70 · CD",
+    "className": "表賊",
+    "mapName": "CD",
+    "levelRange": {
+      "min": 70,
+      "max": 70
+    },
+    "standardExpPerMinute": 30900,
+    "baselineHolySymbolBonus": 0.25,
+    "evidenceStatus": "derived"
+  }
+]
