@@ -1,5 +1,26 @@
 import { test, expect } from "vitest";
-import { party, grind, ratio } from "./calculator";
+import {
+  party,
+  grind,
+  ratio,
+  validDuration,
+  inferStandard,
+} from "./calculator";
+test("normalize observed EXP without stacking bonuses twice", () => {
+  expect(inferStandard(679800, 10, 1.5, 2, true)).toBeCloseTo(30900);
+  expect(inferStandard(24720, 1, 1, 1, false)).toBeCloseTo(30900);
+  expect(inferStandard(30900, 1, 1, 1, true)).toBeCloseTo(30900);
+  const base = inferStandard(868890, 598 / 60, 2, 3, true);
+  expect(grind(base!, 2, 3, true, 100).minute).toBeCloseTo(
+    (868890 * 60) / 598,
+    8,
+  );
+});
+test("reject invalid observations", () => {
+  expect(inferStandard(100, 0, 1, 1, false)).toBeNull();
+  expect(inferStandard(-1, 1, 1, 1, false)).toBeNull();
+  expect(inferStandard(Infinity, 1, 1, 1, false)).toBeNull();
+});
 import quests from "../../data/party-quests.json";
 test.each([40000, 54054.054, 70000])("party %s", (expected) => {
   const q = quests[[40000, 54054.054, 70000].indexOf(expected) + 2];
@@ -32,3 +53,13 @@ const rates = (p: number, w: number) => [
 ];
 test("independent wild", () => expect(rates(4, 1)[1]).toEqual(rates(1, 1)[1]));
 test("independent party", () => expect(rates(1, 4)[0]).toEqual(rates(1, 1)[0]));
+test.each(["", "0", "-1", "NaN", "Infinity", "1e-310"])(
+  "invalid duration %s",
+  (value) => {
+    expect(validDuration(value, 50000)).toBe(false);
+  },
+);
+test("fractional custom duration", () => {
+  expect(validDuration("2.5", 50000)).toBe(true);
+  expect(party(50000, 2.5, 1).minute).toBe(20000);
+});

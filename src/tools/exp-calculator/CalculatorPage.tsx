@@ -1,29 +1,42 @@
 import { useState, useEffect } from "react";
+import Observation from "./Observation";
 import presets from "../../data/grinding-presets.json";
 import quests from "../../data/party-quests.json";
-import { events, party, grind, ratio, validBase } from "./calculator";
+import {
+  events,
+  party,
+  grind,
+  ratio,
+  validBase,
+  validDuration,
+} from "./calculator";
 import { defaults, key, restore, type Settings } from "./settings";
 
 const fmt = (n: number) => Math.round(n).toLocaleString("zh-TW");
 const status = (s: string) =>
   s === "estimated" ? "估算" : s === "derived" ? "實測反推" : "實測";
 export default function Calculator() {
+  const [measuring, setMeasuring] = useState(false);
   const [s, set] = useState(restore);
   const patch = (fields: Partial<Settings>) => set({ ...s, ...fields });
   const valid = s.base !== "" && validBase(+s.base);
+  const rows = quests.map((q) => {
+    const time = s.durations?.[q.id] ?? String(q.durationMinutes);
+    const rates = validDuration(time, q.baseExpPerRun)
+      ? party(q.baseExpPerRun, Number(time), s.party)
+      : { minute: null, hour: null };
+    return { ...q, time, ...rates };
+  });
+  const timesValid = rows.every((r) => r.minute !== null);
   useEffect(() => {
-    if (valid)
+    if (valid && timesValid)
       try {
         localStorage.setItem(key, JSON.stringify(s));
       } catch {
         /* private browsing */
       }
-  }, [s, valid]);
+  }, [s, valid, timesValid]);
   const g = grind(valid ? +s.base : 0, s.event, s.coupon, s.holy, s.speed);
-  const rows = quests.map((q) => ({
-    ...q,
-    ...party(q.baseExpPerRun, q.durationMinutes, s.party),
-  }));
   const bars = [
     ...rows,
     {
@@ -33,7 +46,7 @@ export default function Calculator() {
       evidenceStatus: "custom",
     },
   ];
-  const max = Math.max(...bars.map((b) => b.minute));
+  const max = Math.max(1, ...bars.map((b) => b.minute ?? 0));
   function choices(name: string, field: "party" | "event" | "coupon") {
     return (
       <div role="group" aria-label={name}>
@@ -62,26 +75,31 @@ export default function Calculator() {
         <aside className="card">
           <h2>
             <b>☷</b> 參數設定
-            <button className="link" onClick={() => set(defaults)}>
+            <button
+              className="link"
+              onClick={() => {
+                setMeasuring(false);
+                set(defaults);
+              }}
+            >
               ↺ 還原預設
             </button>
           </h2>
           {choices("組隊任務倍率", "party")}
           <hr />
-          <h3>野外打怪</h3>
+          <h3>野外打怪 · 效率來源</h3>
           <label>
             效率預設
             <select
               value={s.preset}
               onChange={(e) => {
+                setMeasuring(false);
                 const p = presets.find((x) => x.id === e.target.value);
                 patch(
                   p
                     ? {
                         preset: p.id,
                         base: String(p.standardExpPerMinute),
-                        job: p.className,
-                        map: p.mapName,
                       }
                     : { preset: "custom" },
                 );
@@ -96,7 +114,7 @@ export default function Calculator() {
             </select>
           </label>
           <label>
-            標準 EXP/min <small>僅含祈禱 +25%</small>
+            標準 EXP/min <small>僅祈禱 +25%，無活動、無券</small>
             <input
               type="number"
               min="0"
@@ -110,24 +128,24 @@ export default function Calculator() {
           {!valid && (
             <strong role="alert">請輸入非負且在可計算範圍內的數字</strong>
           )}
-          {s.preset === "custom" && (
-            <div className="pair">
-              <label>
-                職業
-                <input
-                  value={s.job}
-                  onChange={(e) => patch({ job: e.target.value })}
-                />
-              </label>
-              <label>
-                地圖
-                <input
-                  value={s.map}
-                  onChange={(e) => patch({ map: e.target.value })}
-                />
-              </label>
-            </div>
+          <button
+            className="history"
+            aria-expanded={measuring}
+            onClick={() => setMeasuring(!measuring)}
+          >
+            {measuring ? "收起實測紀錄" : "從實測反推標準效率"}
+          </button>
+          {measuring && (
+            <Observation
+              apply={(base) => {
+                patch({ base: String(base), preset: "custom" });
+                setMeasuring(false);
+              }}
+            />
           )}
+          <hr />
+          <h3>野外打怪 · 模擬加成</h3>
+          <p>先扣除標準值中的祈禱，再套用以下設定。祈禱只計算一次。</p>
           {choices("野外活動倍率", "event")}
           {choices("經驗券", "coupon")}
           <label>
@@ -152,7 +170,10 @@ export default function Calculator() {
           </label>
           <button
             className="history"
-            onClick={() => set({ ...defaults, party: 3, event: 2 })}
+            onClick={() => {
+              setMeasuring(false);
+              set({ ...defaults, party: 3, event: 2 });
+            }}
           >
             套用歷史活動設定 · 組隊 3× / 野外 2×
           </button>
@@ -185,10 +206,12 @@ export default function Calculator() {
                   {b.evidenceStatus === "estimated" && <mark>估算</mark>}
                 </span>
                 <div>
-                  <div style={{ width: (b.minute / max) * 100 + "%" }} />
+                  <div style={{ width: ((b.minute ?? 0) / max) * 100 + "%" }} />
                 </div>
                 <strong>
-                  {!valid && b.id === "wild" ? "—" : fmt(b.minute)}
+                  {b.minute === null || (!valid && b.id === "wild")
+                    ? "—"
+                    : fmt(b.minute)}
                 </strong>
               </div>
             ))}
@@ -196,11 +219,32 @@ export default function Calculator() {
           <section className="card">
             <h2>
               <b>▤</b> 組隊任務明細
+              <label className="time-toggle">
+                <input
+                  type="checkbox"
+                  checked={s.durations !== null}
+                  onChange={(e) =>
+                    patch({
+                      durations: e.target.checked
+                        ? Object.fromEntries(
+                            quests.map((q) => [
+                              q.id,
+                              String(q.durationMinutes),
+                            ]),
+                          )
+                        : null,
+                    })
+                  }
+                />
+                自訂時間
+              </label>
             </h2>
+            {!timesValid && <p role="alert">請輸入大於 0 且可計算的分鐘數。</p>}
             <table>
               <thead>
                 <tr>
                   <th>任務 / 參考等級</th>
+                  <th>分鐘/場</th>
                   <th>EXP/min</th>
                   <th>EXP/hour</th>
                   <th>野外比值</th>
@@ -217,15 +261,45 @@ export default function Calculator() {
                         {status(r.evidenceStatus)}
                       </small>
                     </td>
-                    <td>{fmt(r.minute)}</td>
-                    <td>{fmt(r.hour)}</td>
                     <td>
-                      {valid ? ratio(g.minute, r.minute).toFixed(1) + "%" : "—"}
+                      {s.durations ? (
+                        <input
+                          className="minutes"
+                          type="number"
+                          step="any"
+                          min="0"
+                          aria-label={r.name + " 每場分鐘數"}
+                          aria-invalid={r.minute === null}
+                          value={r.time}
+                          onChange={(e) =>
+                            patch({
+                              durations: {
+                                ...s.durations,
+                                [r.id]: e.target.value,
+                              },
+                            })
+                          }
+                        />
+                      ) : (
+                        r.time
+                      )}
+                    </td>
+                    <td>{r.minute === null ? "—" : fmt(r.minute)}</td>
+                    <td>{r.hour === null ? "—" : fmt(r.hour)}</td>
+                    <td>
+                      {valid && r.minute !== null
+                        ? ratio(g.minute, r.minute).toFixed(1) + "%"
+                        : "—"}
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
+            <p>
+              {s.durations
+                ? "可輸入小數分鐘，取消勾選會恢復所有預設時間。"
+                : "每場採用預設估算時間，勾選「自訂時間」可逐項調整。"}
+            </p>
             <p>
               野外比值高於 100%
               表示野外較快。等級僅供練等參考，實際入場限制以遊戲為準。
@@ -245,6 +319,10 @@ export default function Calculator() {
             {status(p.evidenceStatus)}）
           </p>
         ))}
+        <p>
+          實測反推標準值 ＝ 獲得經驗 ÷ 實測分鐘 ÷ 實測總倍率 ×
+          1.25。以實測時的擊殺速度為 100%。
+        </p>
         <p>
           野外每分鐘經驗 ＝ 標準值 ÷ 1.25 ×（活動倍率 ＋ 券倍率 − 1 ＋
           祈禱加成）× 擊殺效率。無券以 1 倍計，祈禱加成為 0 或 0.25。

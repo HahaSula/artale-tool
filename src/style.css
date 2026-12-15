@@ -409,3 +409,63 @@ footer {
     font-size: 16px;
   }
 }
+.time-toggle {
+  margin: 0 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.time-toggle input[type="checkbox"] {
+  appearance: auto;
+  accent-color: #ae9afa;
+  width: 17px;
+  height: 17px;
+}
+.time-toggle input[type="checkbox"]::before {
+  content: none;
+}
+.minutes {
+  width: 62px;
+  padding: 6px 4px;
+  margin: 0;
+  text-align: right;
+  appearance: textfield;
+}
+.minutes::-webkit-inner-spin-button {
+  appearance: none;
+}
+.minutes[aria-invalid="true"] {
+  border-color: #ffad9e;
+}
+@media (max-width: 620px) {
+  .minutes {
+    width: 46px;
+  }
+  td:first-child {
+    width: 28%;
+  }
+}
+.observation {
+  padding: 4px 12px 14px;
+  background: #12162a;
+  border-radius: 10px;
+  margin-top: 10px;
+}
+.pair label {
+  flex: 1;
+  min-width: 0;
+}
+.observation button {
+  width: 100%;
+  margin-top: 12px;
+  background: #ae9afa;
+  color: #21183e;
+  font-weight: 600;
+}
+.observation button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}

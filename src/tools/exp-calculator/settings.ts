@@ -1,16 +1,16 @@
 import presets from "../../data/grinding-presets.json";
-import { events, validBase } from "./calculator";
+import quests from "../../data/party-quests.json";
+import { events, validBase, validDuration } from "./calculator";
 export const key = "artale.exp.v1";
 export const defaults = {
   party: 1,
+  durations: null as Record<string, string> | null,
   event: 1,
   coupon: 1,
   holy: true,
   speed: 100,
   preset: presets[0].id,
   base: String(presets[0].standardExpPerMinute),
-  job: presets[0].className,
-  map: "CD",
 };
 export type Settings = typeof defaults;
 export function restore(): Settings {
@@ -26,17 +26,31 @@ export function restore(): Settings {
       s.speed >= 50 &&
       s.speed <= 200 &&
       s.speed % 5 === 0 &&
-      typeof s.job === "string" &&
-      typeof s.map === "string" &&
       typeof s.base === "string" &&
       /^(\d+|\d*\.\d+)(e[+-]?\d+)?$/i.test(s.base) &&
       validBase(+s.base) &&
       (s.preset === "custom" || (p && p.standardExpPerMinute === +s.base))
-    )
-      return p ? { ...s, job: p.className } : s;
+    ) {
+      const durations = quests.every(
+        (q) =>
+          typeof s.durations?.[q.id] === "string" &&
+          validDuration(s.durations[q.id], q.baseExpPerRun),
+      )
+        ? s.durations
+        : null;
+      return {
+        party: s.party,
+        durations,
+        event: s.event,
+        coupon: s.coupon,
+        holy: s.holy,
+        speed: s.speed,
+        preset: s.preset,
+        base: s.base,
+      };
+    }
   } catch {
     /* unavailable or malformed */
   }
   return defaults;
 }
-
