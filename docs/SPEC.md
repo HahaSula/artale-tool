@@ -35,7 +35,7 @@ Suggested repository name: `artale-toolbox`
 - 經驗效率計算器。
 - 組隊任務經驗效率比較。
 - 野外打怪經驗效率估算。
-- 表賊實測效率 Preset。
+- 刺客與暗殺者實測效率 Preset。
 - 自訂職業及地圖效率。
 - 互動式比較圖表。
 - 使用者設定保存。
@@ -199,8 +199,8 @@ Level Range 為本次練等路線的參考區間，不代表遊戲官方入場�
 
 | ID | Class | Stage | Map | Standard EXP/min |
 |---|---|---|---|---:|
-| thief-pre-third | 表賊 | 三轉前 Lv.64–66 | CD | 25805 |
-| thief-post-third | 表賊 | 三轉後 Lv.70 | CD | 30900 |
+| thief-pre-third | 刺客 | 三轉前 Lv.64–66 | CD | 25805 |
+| thief-post-third | 暗殺者 | 三轉後 Lv.70 | CD | 30900 |
 
 以上為實測資料反推後採用的標準值，並非僅祈禱環境下直接實測。
 
@@ -320,7 +320,7 @@ Default：
 - 野外活動：1x。
 - 經驗券：不使用。
 - 祈禱：Enabled。
-- Preset：表賊三轉前。
+- Preset：三轉前刺客。
 - 擊殺效率：100%。
 
 Historical Event Preset：
@@ -329,7 +329,7 @@ Historical Event Preset：
 - 野外活動：2x。
 - 經驗券：不使用。
 - 祈禱：Enabled。
-- Preset：表賊三轉前。
+- Preset：三轉前刺客。
 - 擊殺效率：100%。
 
 ## 5. Calculation Specification
@@ -570,7 +570,7 @@ Mobile：
 1. 使用者開啟首頁。
 2. 進入經驗效率計算器。
 3. 選擇組隊任務4倍。
-4. 選擇三轉後表賊。
+4. 選擇三轉後暗殺者。
 5. 選擇野外1.5倍。
 6. 選擇2倍券。
 7. 驗證野外結果為67980 EXP/min。
@@ -709,7 +709,7 @@ AGENTS.md 應定義 AI Coding Agent 的工作規則、驗證指令及資料修�
 - [ ] 野外活動支援1、1.5、2、3、4倍。
 - [ ] 支援不吃券、2倍券、3倍券。
 - [ ] 支援祈禱開關。
-- [ ] 支援表賊三轉前及三轉後 Preset。
+- [ ] 支援三轉前刺客及三轉後暗殺者 Preset。
 - [ ] 支援自訂標準效率。
 - [ ] 支援相對擊殺效率調整。
 - [ ] 計算結果符合 Specification。

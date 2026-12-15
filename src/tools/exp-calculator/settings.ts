@@ -9,7 +9,7 @@ export const defaults = {
   speed: 100,
   preset: presets[0].id,
   base: String(presets[0].standardExpPerMinute),
-  job: "表賊",
+  job: presets[0].className,
   map: "CD",
 };
 export type Settings = typeof defaults;
@@ -33,7 +33,7 @@ export function restore(): Settings {
       validBase(+s.base) &&
       (s.preset === "custom" || (p && p.standardExpPerMinute === +s.base))
     )
-      return s;
+      return p ? { ...s, job: p.className } : s;
   } catch {
     /* unavailable or malformed */
   }

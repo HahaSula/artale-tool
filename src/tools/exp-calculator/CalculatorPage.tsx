@@ -236,7 +236,7 @@ export default function Calculator() {
       <details className="card">
         <summary>資料來源與計算公式</summary>
         <p>
-          玩家實測的表賊 CD
+          玩家實測的刺客與暗殺者 CD
           紀錄經反推後，採用以下標準值。兩者皆非僅含祈禱時直接實測。
         </p>
         {presets.map((p) => (

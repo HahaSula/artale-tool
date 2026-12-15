@@ -1,8 +1,8 @@
 [
   {
     "id": "thief-pre-third",
-    "name": "表賊 · 三轉前 Lv.64–66 · CD",
-    "className": "表賊",
+    "name": "刺客 · 三轉前 Lv.64–66 · CD",
+    "className": "刺客",
     "mapName": "CD",
     "levelRange": {
       "min": 64,
@@ -14,8 +14,8 @@
   },
   {
     "id": "thief-post-third",
-    "name": "表賊 · 三轉後 Lv.70 · CD",
-    "className": "表賊",
+    "name": "暗殺者 · 三轉後 Lv.70 · CD",
+    "className": "暗殺者",
     "mapName": "CD",
     "levelRange": {
       "min": 70,
