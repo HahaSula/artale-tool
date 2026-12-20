@@ -182,3 +182,29 @@ test("wild time preserves level goal and follows live rates", async ({
   await expect(card).toContainText("374,304 EXP");
   await expect(card).toContainText("16 場");
 });
+
+test("open route planner, compare live EXP and return home", async ({
+  page,
+}) => {
+  await page.goto("./");
+  await page.getByRole("link", { name: /練等路線規劃器/ }).click();
+  await expect(
+    page.getByRole("heading", { name: "練等路線規劃器" }),
+  ).toBeVisible();
+  await page.locator(".compareToggle").click();
+  await expect(page.locator(".reference .bar")).toHaveCount(6);
+  await page.getByLabel("每場分鐘").fill("4");
+  await expect(page.locator(".bar.goddess")).toContainText("24,700");
+  await page.locator(".compareToggle").click();
+  await page.reload();
+  await expect(page.getByLabel("每場分鐘")).toHaveValue("4");
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBe(true);
+  await page.getByRole("link", { name: "回到工具箱首頁" }).click();
+  await expect(
+    page.getByRole("link", { name: /經驗效率計算器/ }),
+  ).toBeVisible();
+});

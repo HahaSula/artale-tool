@@ -2,7 +2,9 @@
 
 繁體中文練等工具。比較五種組隊任務和野外打怪的 EXP/min，設定只保留在目前瀏覽器。
 
-預定發布至 [GitHub Pages](https://hahasula.github.io/artale-tool/)。首次發布須在儲存庫 Settings → Pages 選擇 GitHub Actions。更新 main 後會先驗證，再部署 dist。
+[工具箱首頁](https://hahasula.github.io/artale-tool/) · [練等路線規劃器](https://hahasula.github.io/artale-tool/route.html)
+
+規劃器支援分段設定與經驗比對。執行 node scripts/preview-route.mjs 可產生離線版，再用 node scripts/check-route.mjs 測試。更新 main 後會先驗證，再部署 dist。
 
 ## 本機開發
 
