@@ -4,18 +4,20 @@ test("compare and restore", async ({ page }, info) => {
   await page.getByRole("link", { name: /經驗效率/ }).click();
   const pick = (name: string, value: string) =>
     page.getByRole("group", { name }).getByText(value, { exact: true }).click();
-  await expect(page.locator("option:checked")).toContainText("刺客 · 三轉前");
+  await expect(page.locator("aside option:checked")).toContainText(
+    "刺客 · 三轉前",
+  );
   await pick("組隊任務倍率", "4×");
-  await page.locator("select").selectOption("thief-post-third");
+  await page.getByLabel("效率預設").selectOption("thief-post-third");
   await pick("野外活動倍率", "1.5×");
   await pick("經驗券", "2 倍券");
   for (let i = 0; i < 2; i++) {
-    await expect(page.locator("option:checked")).toContainText(
+    await expect(page.locator("aside option:checked")).toContainText(
       "暗殺者 · 三轉後",
     );
     await expect(page.locator(".metrics")).toContainText("67,980");
     await expect(page.locator(".romeo")).toContainText("70,000");
-    await expect(page.locator("select")).toHaveValue("thief-post-third");
+    await expect(page.getByLabel("效率預設")).toHaveValue("thief-post-third");
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,
@@ -30,11 +32,11 @@ test("compare and restore", async ({ page }, info) => {
 });
 test("custom, validation, resets and storage failure", async ({ page }) => {
   await page.goto("./#/tools/exp-calculator");
-  const base = page.getByRole("spinbutton");
+  const base = page.getByLabel(/標準 EXP\/min/);
   await base.fill("-1");
   await expect(page.getByRole("alert")).toBeVisible();
   await base.fill("10000");
-  await expect(page.locator("select")).toHaveValue("custom");
+  await expect(page.getByLabel("效率預設")).toHaveValue("custom");
   await expect(page.getByLabel("職業")).toHaveCount(0);
   await expect(page.getByLabel("地圖")).toHaveCount(0);
   await page.getByRole("switch").click();
@@ -109,16 +111,74 @@ test("apply observed bonuses independently of simulation", async ({
       () => document.documentElement.scrollWidth <= innerWidth,
     ),
   ).toBe(true);
-  await page
-    .locator("aside")
-    .screenshot({
-      path: "docs/screenshots/observation-" + info.project.name + ".png",
-    });
+  await page.locator("aside").screenshot({
+    path: "docs/screenshots/observation-" + info.project.name + ".png",
+  });
   await page.getByText("套用標準值", { exact: true }).click();
   await expect(page.locator(".metrics")).toContainText("30,900");
   await page.reload();
-  await expect(page.locator("select")).toHaveValue("custom");
-  await expect(page.getByRole("spinbutton")).toHaveValue("30900");
+  await expect(page.getByLabel("效率預設")).toHaveValue("custom");
+  await expect(page.getByLabel(/標準 EXP\/min/)).toHaveValue("30900");
   await page.getByRole("switch").click();
   await expect(page.locator(".metrics")).toContainText("24,720");
+});
+
+test("estimate whole runs with progress and custom time", async ({ page }) => {
+  await page.goto("./#/tools/exp-calculator");
+  const card = page.getByRole("region", { name: "升級時間" });
+  await page
+    .getByRole("group", { name: "組隊任務倍率" })
+    .getByText("4×")
+    .click();
+  await expect(card).toContainText("33 場");
+  await expect(card).toContainText("1 小時 22 分 30 秒");
+  await card.getByLabel("目標等級").fill("51");
+  await expect(card.getByRole("alert")).toBeVisible();
+  await card.getByLabel("目標等級").fill("52");
+  await card.getByLabel("本級進度").fill("50");
+  await page.getByRole("checkbox", { name: "自訂時間" }).check();
+  await page.getByLabel("女神 每場分鐘數").fill("3");
+  await page.reload();
+  await expect(card).toContainText("4 場");
+  await expect(card).toContainText("12 分");
+  await card.getByLabel("練等方式").selectOption("loot");
+  await expect(card.getByLabel("目前等級")).toHaveValue("55");
+  await expect(card.getByLabel("目標等級")).toHaveValue("71");
+});
+
+test("full shared level range stops at 200", async ({ page }) => {
+  await page.goto("./#/tools/exp-calculator");
+  const card = page.getByRole("region", { name: "升級時間" });
+  await card.getByLabel("目前等級").fill("1");
+  await card.getByLabel("目標等級").fill("200");
+  await expect(card).toContainText("38,703,323,816 EXP");
+  await card.getByLabel("目標等級").fill("201");
+  await expect(card.getByRole("alert")).toBeVisible();
+});
+
+test("wild time preserves level goal and follows live rates", async ({
+  page,
+}, info) => {
+  await page.goto("./#/tools/exp-calculator");
+  const card = page.getByRole("region", { name: "升級時間" });
+  const method = card.getByLabel("練等方式");
+  await method.selectOption("wild");
+  await expect(card).toContainText("2 小時 5 分 56 秒");
+  await expect(card).not.toContainText("場");
+  await card.getByLabel("目標等級").fill("52");
+  await card.getByLabel("本級進度").fill("50");
+  await page.getByLabel(/標準 EXP\/min/).fill("60000");
+  await page.reload();
+  await expect(method).toHaveValue("wild");
+  await expect(card).toContainText("6 分 15 秒");
+  await card.screenshot({
+    path: "test-results/wild-" + info.project.name + ".png",
+  });
+  await page.getByRole("slider").press("End");
+  await expect(card).toContainText("3 分 8 秒");
+  await page.getByLabel(/標準 EXP\/min/).fill("0");
+  await expect(card.getByRole("alert")).toBeVisible();
+  await method.selectOption("goddess");
+  await expect(card).toContainText("374,304 EXP");
+  await expect(card).toContainText("16 場");
 });

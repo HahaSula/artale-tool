@@ -469,3 +469,40 @@ footer {
   opacity: 0.5;
   cursor: default;
 }
+.goal {
+  display: grid;
+  grid-template-columns: 1.5fr repeat(3, 1fr);
+  gap: 12px;
+}
+.goal label {
+  min-width: 0;
+  margin: 0;
+  font-size: 13px;
+}
+.goal input,
+.goal select {
+  min-width: 0;
+  font-size: 16px;
+}
+.eta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 16px;
+}
+.eta strong {
+  font-size: 22px;
+  color: #62e4c1;
+}
+.eta span {
+  background: #30294d;
+  padding: 3px 10px;
+  border-radius: 8px;
+  color: #dacfff;
+}
+@media (max-width: 620px) {
+  .goal {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

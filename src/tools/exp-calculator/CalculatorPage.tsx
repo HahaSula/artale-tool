@@ -1,3 +1,4 @@
+import LevelCard from "./LevelCard";
 import { useState, useEffect } from "react";
 import Observation from "./Observation";
 import presets from "../../data/grinding-presets.json";
@@ -24,7 +25,7 @@ export default function Calculator() {
     const time = s.durations?.[q.id] ?? String(q.durationMinutes);
     const rates = validDuration(time, q.baseExpPerRun)
       ? party(q.baseExpPerRun, Number(time), s.party)
-      : { minute: null, hour: null };
+      : { minute: null, hour: null, run: null };
     return { ...q, time, ...rates };
   });
   const timesValid = rows.every((r) => r.minute !== null);
@@ -195,6 +196,13 @@ export default function Calculator() {
               總經驗倍率 <em>{g.total}×</em>　 相對僅祈禱 <em>{g.relative}×</em>
             </div>
           </section>
+          <LevelCard
+            wildRate={valid ? g.minute : null}
+            rows={rows}
+            goal={s.goal}
+            event={s.party}
+            change={(goal) => patch({ goal })}
+          />
           <section className="card">
             <h2>
               <b>▥</b> 經驗效率比較<small>EXP/min</small>

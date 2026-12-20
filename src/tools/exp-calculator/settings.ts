@@ -2,7 +2,17 @@ import presets from "../../data/grinding-presets.json";
 import quests from "../../data/party-quests.json";
 import { events, validBase, validDuration } from "./calculator";
 export const key = "artale.exp.v1";
+export function goalFor(id: string) {
+  const q = quests.find((q) => q.id === id) ?? quests[0];
+  return {
+    id: q.id,
+    start: String(q.recommendedLevelRange.min),
+    target: String(q.recommendedLevelRange.max),
+    percent: "0",
+  };
+}
 export const defaults = {
+  goal: goalFor("goddess"),
   party: 1,
   durations: null as Record<string, string> | null,
   event: 1,
@@ -39,6 +49,13 @@ export function restore(): Settings {
         ? s.durations
         : null;
       return {
+        goal:
+          (s.goal?.id === "wild" || quests.some((q) => q.id === s.goal?.id)) &&
+          [s.goal.start, s.goal.target, s.goal.percent].every(
+            (v) => typeof v === "string" && /^\d+(\.\d+)?$/.test(v),
+          )
+            ? s.goal
+            : defaults.goal,
         party: s.party,
         durations,
         event: s.event,
