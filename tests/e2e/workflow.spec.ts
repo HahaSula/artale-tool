@@ -208,3 +208,32 @@ test("open route planner, compare live EXP and return home", async ({
     page.getByRole("link", { name: /經驗效率計算器/ }),
   ).toBeVisible();
 });
+
+test("1.3x wild event and assisted flame preset across tools", async ({
+  page,
+}) => {
+  await page.goto("./#/tools/exp-calculator");
+  const id = "flame-canyon2-assisted";
+  await page.getByLabel("效率預設").selectOption(id);
+  await expect(page.locator("aside")).toContainText("有人幫拆魚屋");
+  await expect(
+    page.getByRole("group", { name: "組隊任務倍率" }).getByText("1.3×"),
+  ).toHaveCount(0);
+  await page.getByRole("button", { name: "1.3×", exact: true }).click();
+  await page.reload();
+  await expect(page.locator(".metrics")).toContainText("113,663");
+  await expect(page.locator(".bonus")).toContainText("1.55×");
+  await page.getByText("從實測反推標準效率").click();
+  await page.getByLabel("實測活動").selectOption("1.3");
+  await page.goto("./route.html");
+  await page.locator(".pick").last().click();
+  const editor = page.locator("aside");
+  await editor.getByLabel("效率預設").selectOption(id);
+  await editor.getByLabel("本段獨立加成").check();
+  await editor.getByLabel("野外活動").selectOption("1.3");
+  await expect(editor).toContainText("113,663 EXP/min");
+  await page.reload();
+  await page.locator(".pick").last().click();
+  await expect(editor).toContainText("有人幫拆魚屋");
+  await expect(editor).toContainText("113,663 EXP/min");
+});

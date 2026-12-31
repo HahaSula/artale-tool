@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { events, inferStandard } from "./calculator";
+import { wildEvents, inferStandard } from "./calculator";
 
 export default function Observation({
   apply,
@@ -43,7 +43,7 @@ export default function Observation({
         <label>
           實測活動
           <select value={event} onChange={(e) => setEvent(+e.target.value)}>
-            {events.map((v) => (
+            {wildEvents.map((v) => (
               <option key={v} value={v}>
                 {v}×
               </option>

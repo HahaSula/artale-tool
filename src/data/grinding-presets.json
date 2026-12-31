@@ -24,5 +24,27 @@
     "standardExpPerMinute": 30900,
     "baselineHolySymbolBonus": 0.25,
     "evidenceStatus": "derived"
+  },
+  {
+    "id": "flame-canyon2-assisted",
+    "name": "烈焰 · Lv.78 · 深海峽谷2",
+    "className": "烈焰",
+    "mapName": "深海峽谷2",
+    "levelRange": {
+      "min": 78,
+      "max": 78
+    },
+    "standardExpPerMinute": 91663.89177939645,
+    "baselineHolySymbolBonus": 0.25,
+    "evidenceStatus": "derived",
+    "notes": "有人幫拆魚屋。實測 2 分 04 秒獲得 234,904 EXP，野外 1.3×、半效祈禱 +25%、無券。",
+    "observation": {
+      "durationSeconds": 124,
+      "exp": 234904,
+      "event": 1.3,
+      "coupon": 1,
+      "holySymbolBonus": 0.25,
+      "assistance": "有人幫拆魚屋"
+    }
   }
 ]

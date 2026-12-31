@@ -7,7 +7,8 @@ import {
   ratio,
   validBase,
   validDuration,
-  events,
+  partyEvents,
+  wildEvents,
 } from "./exp-calculator/calculator";
 
 export const shared = { pq: 4, event: 2, coupon: 1, holy: true, speed: 100 };
@@ -42,8 +43,8 @@ const cumulative: Record<number, number> = levels.cumulativeExp;
 const next: Record<number, number> = levels.expToNext;
 function validBoost(b: Boost) {
   return (
-    events.includes(b.pq) &&
-    events.includes(b.event) &&
+    partyEvents.includes(b.pq) &&
+    wildEvents.includes(b.event) &&
     [1, 2, 3].includes(b.coupon) &&
     typeof b.holy === "boolean" &&
     b.speed >= 50 &&

@@ -2,7 +2,7 @@ import { createRoot } from "react-dom/client";
 import { useState, useEffect } from "react";
 import Forest from "./Forest";
 import Observation from "./tools/exp-calculator/Observation";
-import { events } from "./tools/exp-calculator/calculator";
+import { partyEvents, wildEvents } from "./tools/exp-calculator/calculator";
 import { formatTime } from "./tools/exp-calculator/level";
 import quests from "./data/party-quests.json";
 import presets from "./data/grinding-presets.json";
@@ -42,11 +42,13 @@ function Boosts({ value: b, set }: { value: Boost; set: (b: Boost) => void }) {
             value={b[k]}
             onChange={(e) => set({ ...b, [k]: +e.target.value })}
           >
-            {(i === 2 ? [1, 2, 3] : events).map((n) => (
-              <option key={n} value={n}>
-                {i === 2 ? (n === 1 ? "無券" : n + " 倍券") : n + "×"}
-              </option>
-            ))}
+            {(i === 2 ? [1, 2, 3] : i === 1 ? wildEvents : partyEvents).map(
+              (n) => (
+                <option key={n} value={n}>
+                  {i === 2 ? (n === 1 ? "無券" : n + " 倍券") : n + "×"}
+                </option>
+              ),
+            )}
           </select>
         </label>
       ))}
@@ -60,6 +62,11 @@ function Boosts({ value: b, set }: { value: Boost; set: (b: Boost) => void }) {
           <option value="0">關閉</option>
         </select>
       </label>
+      {b.event === 1.3 && (
+        <p style={{ gridColumn: "1/-1" }}>
+          1.3× 適用 Lv.71 以上。跨等級時請在 Lv.71 分段設定。
+        </p>
+      )}
       <label className="speed">
         擊殺效率 <output>{b.speed}%</output>
         <input
@@ -624,18 +631,23 @@ function App() {
                           >
                             {presets.map((x) => (
                               <option key={x.id} value={x.id}>
-                                {x.name}（反推）
+                                {x.name}（
+                                {x.evidenceStatus === "estimated"
+                                  ? "估算"
+                                  : "反推"}
+                                ）
                               </option>
                             ))}
                             <option value="custom">自訂</option>
                           </select>
                         </label>
+                        {preset?.notes && <p>{preset.notes}</p>}
                         <label>
                           標準 EXP/min <small>僅含祈禱 +25%</small>
                           <input
                             type="number"
                             step="any"
-                            value={l.base}
+                            value={preset ? Math.round(+l.base) : l.base}
                             onChange={(e) => update({ base: e.target.value })}
                           />
                         </label>

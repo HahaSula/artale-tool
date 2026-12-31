@@ -4,7 +4,8 @@ import Observation from "./Observation";
 import presets from "../../data/grinding-presets.json";
 import quests from "../../data/party-quests.json";
 import {
-  events,
+  partyEvents,
+  wildEvents,
   party,
   grind,
   ratio,
@@ -20,6 +21,7 @@ export default function Calculator() {
   const [measuring, setMeasuring] = useState(false);
   const [s, set] = useState(restore);
   const patch = (fields: Partial<Settings>) => set({ ...s, ...fields });
+  const selectedPreset = presets.find((p) => p.id === s.preset);
   const valid = s.base !== "" && validBase(+s.base);
   const rows = quests.map((q) => {
     const time = s.durations?.[q.id] ?? String(q.durationMinutes);
@@ -52,8 +54,14 @@ export default function Calculator() {
     return (
       <div role="group" aria-label={name}>
         {name}
+        {field === "event" && <small>　1.3× 適用 Lv.71 以上</small>}
         <div className="segments">
-          {(field === "coupon" ? [1, 2, 3] : events).map((v) => (
+          {(field === "coupon"
+            ? [1, 2, 3]
+            : field === "event"
+              ? wildEvents
+              : partyEvents
+          ).map((v) => (
             <button
               key={v}
               aria-pressed={s[field] === v}
@@ -114,13 +122,14 @@ export default function Calculator() {
               <option value="custom">自訂</option>
             </select>
           </label>
+          {selectedPreset?.notes && <p>{selectedPreset.notes}</p>}
           <label>
             標準 EXP/min <small>僅祈禱 +25%，無活動、無券</small>
             <input
               type="number"
               min="0"
               step="any"
-              value={s.base}
+              value={selectedPreset ? Math.round(+s.base) : s.base}
               onChange={(e) =>
                 patch({ base: e.target.value, preset: "custom" })
               }
@@ -193,7 +202,8 @@ export default function Calculator() {
               ))}
             </div>
             <div className="bonus">
-              總經驗倍率 <em>{g.total}×</em>　 相對僅祈禱 <em>{g.relative}×</em>
+              總經驗倍率 <em>{Number(g.total.toFixed(2))}×</em>　 相對僅祈禱{" "}
+              <em>{Number(g.relative.toFixed(2))}×</em>
             </div>
           </section>
           <LevelCard
@@ -317,14 +327,11 @@ export default function Calculator() {
       </div>
       <details className="card">
         <summary>資料來源與計算公式</summary>
-        <p>
-          玩家實測的刺客與暗殺者 CD
-          紀錄經反推後，採用以下標準值。兩者皆非僅含祈禱時直接實測。
-        </p>
+        <p>以下標準值由玩家練功紀錄換算，統一為僅含祈禱 +25% 的每分鐘經驗。</p>
         {presets.map((p) => (
           <p key={p.id}>
             {p.name}　{fmt(p.standardExpPerMinute)} EXP/min（
-            {status(p.evidenceStatus)}）
+            {status(p.evidenceStatus)}）{p.notes}
           </p>
         ))}
         <p>

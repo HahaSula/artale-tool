@@ -1,11 +1,12 @@
-export const events = [1, 1.5, 2, 3, 4];
+export const partyEvents = [1, 1.5, 2, 3, 4];
+export const wildEvents = [1, 1.3, 1.5, 2, 3, 4];
 export function validDuration(value: string, exp: number) {
   const minutes = Number(value);
   return (
     /^(\d+|\d*\.\d+)(e[+-]?\d+)?$/i.test(value) &&
     Number.isFinite(minutes) &&
     minutes > 0 &&
-    Number.isFinite(((exp * Math.max(...events)) / minutes) * 60)
+    Number.isFinite(((exp * Math.max(...partyEvents)) / minutes) * 60)
   );
 }
 export const validBase = (b: number) =>
@@ -15,7 +16,7 @@ export function party(exp: number, time: number, event: number) {
     !validBase(exp) ||
     !Number.isFinite(time) ||
     time <= 0 ||
-    !events.includes(event)
+    !partyEvents.includes(event)
   )
     throw RangeError("任務參數錯誤");
   const run = exp * event,
@@ -24,9 +25,9 @@ export function party(exp: number, time: number, event: number) {
   return { run, minute, hour: minute * 60 };
 }
 function multiplier(event: number, coupon: number, holy: boolean) {
-  if (!events.includes(event) || ![1, 2, 3].includes(coupon))
+  if (!wildEvents.includes(event) || ![1, 2, 3].includes(coupon))
     throw RangeError("經驗倍率錯誤");
-  return event + coupon - 1 + (holy ? 0.25 : 0);
+  return event + (coupon - 1) + (holy ? 0.25 : 0);
 }
 
 export function inferStandard(

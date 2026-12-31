@@ -1,6 +1,11 @@
 import presets from "../../data/grinding-presets.json";
 import quests from "../../data/party-quests.json";
-import { events, validBase, validDuration } from "./calculator";
+import {
+  partyEvents,
+  wildEvents,
+  validBase,
+  validDuration,
+} from "./calculator";
 export const key = "artale.exp.v1";
 export function goalFor(id: string) {
   const q = quests.find((q) => q.id === id) ?? quests[0];
@@ -28,8 +33,8 @@ export function restore(): Settings {
     const s = JSON.parse(localStorage.getItem(key) ?? "null");
     const p = presets.find((x) => x.id === s.preset);
     if (
-      events.includes(s.party) &&
-      events.includes(s.event) &&
+      partyEvents.includes(s.party) &&
+      wildEvents.includes(s.event) &&
       [1, 2, 3].includes(s.coupon) &&
       typeof s.holy === "boolean" &&
       Number.isInteger(s.speed) &&

@@ -1,3 +1,4 @@
+import presets from "../../data/grinding-presets.json";
 import { test, expect } from "vitest";
 import {
   party,
@@ -62,4 +63,29 @@ test.each(["", "0", "-1", "NaN", "Infinity", "1e-310"])(
 test("fractional custom duration", () => {
   expect(validDuration("2.5", 50000)).toBe(true);
   expect(party(50000, 2.5, 1).minute).toBe(20000);
+});
+
+test("1.3x is a wild event only and stacks additively", () => {
+  expect(grind(10000, 1.3, 1, true, 100).minute).toBeCloseTo(12400);
+  expect(grind(10000, 1.3, 2, true, 100).minute).toBeCloseTo(20400);
+  expect(inferStandard(12400, 1, 1.3, 1, true)).toBeCloseTo(10000);
+  expect(() => party(24700, 2.5, 1.3)).toThrow();
+});
+
+test("Lv78 assisted flame observation round-trips with the 1.3 event", () => {
+  const p = presets.find((x) => x.id === "flame-canyon2-assisted")!;
+  const o = p.observation!;
+  expect(o).toMatchObject({
+    durationSeconds: 124,
+    exp: 234904,
+    event: 1.3,
+    coupon: 1,
+    holySymbolBonus: 0.25,
+  });
+  expect(
+    inferStandard(o.exp, o.durationSeconds / 60, o.event, o.coupon, true),
+  ).toBeCloseTo(p.standardExpPerMinute, 8);
+  expect(
+    (grind(p.standardExpPerMinute, 1.3, 1, true, 100).minute * 124) / 60,
+  ).toBeCloseTo(234904, 7);
 });
