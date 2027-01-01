@@ -204,6 +204,7 @@ Level Range 為本次練等路線的參考區間，不代表遊戲官方入場�
 | thief-pre-third | 刺客 | 三轉前 Lv.64–66 | CD | 25805 |
 | thief-post-third | 暗殺者 | 三轉後 Lv.70 | CD | 30900 |
 | flame-canyon2-assisted | 烈焰 | Lv.78 | 深海峽谷2（有人幫拆魚屋） | 約 91664 |
+| flame-blue-wyvern-82 | 烈焰 | Lv.82 | 藍翼龍巢穴 | 約 102501（實測反推） |
 
 以上為實測資料反推後採用的標準值，並非僅祈禱環境下直接實測。
 

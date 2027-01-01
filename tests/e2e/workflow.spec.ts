@@ -237,3 +237,20 @@ test("1.3x wild event and assisted flame preset across tools", async ({
   await expect(editor).toContainText("有人幫拆魚屋");
   await expect(editor).toContainText("113,663 EXP/min");
 });
+
+test("Lv82 blue wyvern preset in both tools", async ({ page }) => {
+  const id = "flame-blue-wyvern-82";
+  await page.goto("./#/tools/exp-calculator");
+  await page.getByLabel("效率預設").selectOption(id);
+  await page.getByRole("button", { name: "1.3×", exact: true }).click();
+  await expect(page.locator(".metrics")).toContainText("127,102");
+  await expect(page.locator("aside option:checked")).toContainText("實測反推");
+  await expect(page.locator("aside")).not.toContainText("拆魚屋");
+  await page.goto("./route.html");
+  const editor = page.locator("aside");
+  await editor.getByLabel("效率預設").selectOption(id);
+  await editor.getByLabel("本段獨立加成").check();
+  await editor.getByLabel("野外活動").selectOption("1.3");
+  await expect(editor).toContainText("127,102 EXP/min");
+  await expect(editor).toContainText("野外 1.3×、半效祈禱 +25%、無券");
+});

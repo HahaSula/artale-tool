@@ -89,3 +89,20 @@ test("Lv78 assisted flame observation round-trips with the 1.3 event", () => {
     (grind(p.standardExpPerMinute, 1.3, 1, true, 100).minute * 124) / 60,
   ).toBeCloseTo(234904, 7);
 });
+
+test("Lv82 blue wyvern observation stays separate from the assisted canyon run", () => {
+  const p = presets.find((x) => x.id === "flame-blue-wyvern-82")!;
+  expect(p.mapName).toBe("藍翼龍巢穴");
+  expect(p.observation).toMatchObject({
+    durationSeconds: 511,
+    exp: 1082483,
+    event: 1.3,
+    coupon: 1,
+    holySymbolBonus: 0.25,
+  });
+  expect(p.evidenceStatus).toBe("derived");
+  expect(p.standardExpPerMinute).toBeCloseTo(102501.388801212, 7);
+  expect(
+    (grind(p.standardExpPerMinute, 1.3, 1, true, 100).minute * 511) / 60,
+  ).toBeCloseTo(1082483, 6);
+});
